@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Contact.css'
+import emailjs from "@emailjs/browser"
 
 const SOCIALS = [
   {
@@ -45,11 +46,43 @@ export default function Contact() {
   }
 
   const handleSubmit = (e) => {
-    e.preventDefault()
-    const errs = validate()
-    if (Object.keys(errs).length) { setErrors(errs); return }
-    setSent(true)
+  e.preventDefault()
+
+  const errs = validate()
+  if (Object.keys(errs).length) {
+    setErrors(errs)
+    return
   }
+
+  const templateParams = {
+    name: form.firstName + " " + form.lastName,
+    email: form.email,
+    phone: form.phone,
+    message: form.message
+  }
+
+  emailjs.send(
+    import.meta.env.VITE_EMAILJS_SERVICE_ID,
+    import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+    templateParams,
+    import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+  )
+  .then(() => {
+    setSent(true)
+
+    setForm({
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      message: ""
+    })
+  })
+  .catch((error) => {
+    console.error("FAILED...", error)
+    alert("Message failed to send")
+  })
+}
 
   return (
     <div className="contact-page">
