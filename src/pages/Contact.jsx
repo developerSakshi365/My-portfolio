@@ -47,7 +47,6 @@ export default function Contact() {
 
   const handleSubmit = (e) => {
   e.preventDefault()
-
   const errs = validate()
   if (Object.keys(errs).length) {
     setErrors(errs)
